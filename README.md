@@ -63,6 +63,17 @@ leaves behind. Running it twice changes nothing.
 To update every future project, edit the template. To update an existing
 project, run `generate_project --claude-only <dir>`.
 
+## The grade skill
+
+Every project gets the [grade](https://github.com/raymonepping/project_grading)
+skill, so Claude, Codex and Bob can grade it from day one: `.claude/skills/grade`
+for Claude and `.agents/skills/grade` for Codex and Bob. It is copied from
+`~/.claude/skills/grade`, where that repository's `make install` puts it
+(override with `GENERATE_PROJECT_GRADE_SKILL`). A project that already has a
+`grade` skill keeps its own copy. When the skill is not installed, the run says
+so and goes on without it. `--claude-only` and `--codex-only` add it to an
+existing project.
+
 ## Codex support
 
 Codex uses root `AGENTS.md`, `.agents/skills/`, and optional

@@ -149,6 +149,31 @@ class GenerateProjectTests(unittest.TestCase):
         self.assertIn("`demo-`", (project / ".claude/CLAUDE.md").read_text())
         self.assertFalse((project / "AGENTS.md").exists())
 
+    def test_every_project_gets_the_grade_skill(self):
+        grade = self.work / "grade"
+        (grade / "scripts").mkdir(parents=True)
+        (grade / "SKILL.md").write_text("---\nname: grade\n---\n")
+        (grade / "scripts/report.mjs").write_text("// report\n")
+        self.env["GENERATE_PROJECT_GRADE_SKILL"] = str(grade)
+        project = self.work / "graded"
+        project.mkdir()
+        self.run_command(["git", "init", "-q"], cwd=project)
+        self.generate("--claude-only", str(project))
+        self.generate("--codex-only", str(project))
+        for skills in (".claude/skills", ".agents/skills"):
+            self.assertTrue((project / skills / "grade/scripts/report.mjs").is_file(), skills)
+        mine = project / ".claude/skills/grade/SKILL.md"
+        mine.write_text("project edit")
+        self.generate("--claude-only", str(project))
+        self.assertEqual(mine.read_text(), "project edit")
+        self.assertEqual(self.run_command(["git", "ls-files"], cwd=project), "")
+        self.env["GENERATE_PROJECT_GRADE_SKILL"] = str(self.work / "not-installed")
+        bare = self.work / "bare"
+        bare.mkdir()
+        out = self.generate("--claude-only", str(bare))
+        self.assertIn("grade skill not installed", out)
+        self.assertFalse((bare / ".claude/skills/grade").exists())
+
     def test_prefix_compatibility_with_older_instructions_and_templates(self):
         project = self.work / "older project"
         project.mkdir()

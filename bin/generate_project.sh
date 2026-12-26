@@ -78,6 +78,8 @@ CLAUDE_ONLY_DIR="."
 CLAUDE_ONLY_DIR_SET=false
 PREFIX=""
 CLAUDE_TEMPLATE="${GENERATE_PROJECT_CLAUDE_TEMPLATE:-$HOME/.config/generate_project/claude}"
+# The grade skill goes into every project, from the copy its own `make install` put here.
+GRADE_SKILL="${GENERATE_PROJECT_GRADE_SKILL:-$HOME/.claude/skills/grade}"
 
 # Resolve bundled assets before entering the generated project.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -292,6 +294,21 @@ record_prefix() {
   echo "🏷️ Recorded prefix $PREFIX in $file"
 }
 
+# Add the grade skill (github.com/raymonepping/project_grading) to a skills folder.
+# Never replaces a project-owned copy; a broken link or stub is repaired.
+install_grade_skill() {
+  local skills="$1" target="$1/grade"
+  if [[ ! -f "$GRADE_SKILL/SKILL.md" ]]; then
+    echo "ℹ️ grade skill not installed at $GRADE_SKILL; install it from github.com/raymonepping/project_grading with make install"
+    return 0
+  fi
+  if [[ -L "$target" && ! -e "$target" ]] || [[ -f "$target" && ! -d "$target" ]]; then
+    rm -f -- "$target"
+  fi
+  [[ -e "$target" || -L "$target" ]] && return 0
+  mkdir -p "$skills" && cp -RL "$GRADE_SKILL" "$target" && echo "🎓 grade skill added to $skills"
+}
+
 # Copy the .claude template into a project. Existing files are kept; a skill that is
 # a broken link or a stub file (left over from copying symlinks) is replaced.
 install_claude_dir() {
@@ -354,6 +371,7 @@ install_claude_dir() {
     fi
   fi
 
+  install_grade_skill "$dir/.claude/skills"
   command -v xattr &>/dev/null && xattr -rc "$dir/.claude" 2>/dev/null || true
   echo "🤖 .claude ready in $dir ($added added, $repaired repaired)"
 }
@@ -396,6 +414,7 @@ install_codex_dir() {
       added=$((added + 1))
     fi
   fi
+  install_grade_skill "$dir/.agents/skills"
   if [[ -f "$CODEX_TEMPLATE/config.toml" && ! -e "$dir/.codex/config.toml" && ! -L "$dir/.codex/config.toml" ]]; then
     mkdir -p "$dir/.codex"
     cp "$CODEX_TEMPLATE/config.toml" "$dir/.codex/config.toml"

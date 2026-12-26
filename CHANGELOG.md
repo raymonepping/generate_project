@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Every project gets the `grade` skill (github.com/raymonepping/project_grading)
+  in `.claude/skills/grade` and `.agents/skills/grade`, copied from
+  `~/.claude/skills/grade` or `GENERATE_PROJECT_GRADE_SKILL`. A project-owned
+  copy is never replaced; a missing install is a notice, not an error.
+
 ## [2.5.0] - 2026-11-27
 
 ### Added
